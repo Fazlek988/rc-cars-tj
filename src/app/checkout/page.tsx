@@ -185,8 +185,8 @@ setLoading(true);
       try {
         const eventId = `lead-${result.order_id}`;
         if (result.order_id && !sessionStorage.getItem(eventId)) {
-          trackMeta("Lead", { currency: "TJS", ...(typeof result.total_amount === "number" ? { value: result.total_amount } : {}) }, eventId);
-          sessionStorage.setItem(eventId, "1");
+          const sent = trackMeta("Lead", { currency: "TJS", ...(typeof result.total_amount === "number" ? { value: result.total_amount } : {}) }, eventId);
+          if (sent) sessionStorage.setItem(eventId, "1");
         }
       } catch { /* Analytics must not interrupt checkout. */ }
 
