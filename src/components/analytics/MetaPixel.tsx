@@ -23,7 +23,20 @@ export default function MetaPixel() {
   useEffect(() => { try { setConsent(localStorage.getItem(KEY) || "unset"); } catch { setConsent("no"); } }, []);
   useEffect(() => {
     if (!ready || consent !== "yes" || !storefront) { lastPath = ""; return; }
-    if (lastPath !== path) { lastPath = path; trackMeta("PageView"); }
+    if (lastPath !== path) {
+      lastPath = path;
+      trackMeta("PageView");
+      const product = document.querySelector<HTMLElement>("[data-meta-product]");
+      if (product?.dataset.metaProduct) {
+        trackMeta("ViewContent", { content_ids: [product.dataset.metaProduct], content_type: "product", value: Number(product.dataset.metaPrice), currency: "TJS" });
+      }
+      if (path === "/checkout") {
+        try {
+          const cart = JSON.parse(localStorage.getItem("rc_cars_tj_cart") || "[]") as { id: string; price: number; quantity: number }[];
+          if (Array.isArray(cart) && cart.length) trackMeta("InitiateCheckout", { content_ids: cart.map(i => i.id), content_type: "product", value: cart.reduce((sum, i) => sum + i.price * i.quantity, 0), currency: "TJS", num_items: cart.reduce((sum, i) => sum + i.quantity, 0) });
+        } catch { /* Invalid cart. */ }
+      }
+    }
   }, [path, ready, consent, storefront]);
   function choose(value: string) {
     try { localStorage.setItem(KEY, value); setConsent(value); if (value === "no") window.location.reload(); } catch { setConsent("no"); }
