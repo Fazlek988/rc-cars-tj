@@ -3,6 +3,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { trackMeta } from "@/components/analytics/MetaPixel";
 import { createClient } from "@/lib/supabase/client";
 
 type CartItem = {
@@ -179,6 +180,15 @@ setLoading(true);
             "Хатогӣ ҳангоми фиристодани фармоиш."
         );
       }
+
+      // Track only a successfully persisted order, never a purchase.
+      try {
+        const eventId = `lead-${result.order_id}`;
+        if (result.order_id && !sessionStorage.getItem(eventId)) {
+          trackMeta("Lead", { currency: "TJS", ...(typeof result.total_amount === "number" ? { value: result.total_amount } : {}) }, eventId);
+          sessionStorage.setItem(eventId, "1");
+        }
+      } catch { /* Analytics must not interrupt checkout. */ }
 
       // Заказ успешно сохранён
       localStorage.removeItem("rc_cars_tj_cart");
