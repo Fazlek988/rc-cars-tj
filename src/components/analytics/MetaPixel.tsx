@@ -8,22 +8,24 @@ const KEY = "rc_meta_consent";
 type Pixel = (...args: unknown[]) => void;
 export function trackMeta(name: string, data: Record<string, unknown> = {}, eventId?: string) {
   try {
-    if (localStorage.getItem(KEY) !== "yes") return;
+    if (localStorage.getItem(KEY) !== "yes" || /^\/(admin|auth)(\/|$)/.test(window.location.pathname)) return false;
     const fbq = (window as Window & { fbq?: Pixel }).fbq;
-    if (eventId) fbq?.("track", name, data, { eventID: eventId });
-    else fbq?.("track", name, data);
-  } catch { /* Analytics must not interrupt shopping. */ }
+    if (!fbq) return false;
+    if (eventId) fbq("track", name, data, { eventID: eventId });
+    else fbq("track", name, data);
+    return true;
+  } catch { return false; /* Analytics must not interrupt shopping. */ }
 }
 let lastPath = "";
 export default function MetaPixel() {
   const path = usePathname();
   const [consent, setConsent] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
-  const storefront = !/^\/(admin|auth)(\/|$)/.test(path);
+  const storefront = !!path && !/^\/(admin|auth)(\/|$)/.test(path);
   useEffect(() => { try { setConsent(localStorage.getItem(KEY) || "unset"); } catch { setConsent("no"); } }, []);
   useEffect(() => {
     if (!ready || consent !== "yes" || !storefront) { lastPath = ""; return; }
-    if (lastPath !== path) {
+    if (path && lastPath !== path) {
       lastPath = path;
       trackMeta("PageView");
       const product = document.querySelector<HTMLElement>("[data-meta-product]");
@@ -39,7 +41,7 @@ export default function MetaPixel() {
     }
   }, [path, ready, consent, storefront]);
   function choose(value: string) {
-    try { localStorage.setItem(KEY, value); setConsent(value); if (value === "no") window.location.reload(); } catch { setConsent("no"); }
+    try { localStorage.setItem(KEY, value); setConsent(value); if (value === "no") { (window as Window & { fbq?: Pixel }).fbq?.("consent", "revoke"); window.location.reload(); } } catch { setConsent("no"); }
   }
   if (!storefront) return null;
   return <>
