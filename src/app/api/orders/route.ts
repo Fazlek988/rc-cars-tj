@@ -222,6 +222,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({
       success: true,
       order_id: orderId,
+      total_amount: Number(order.total_amount),
     });
   } catch (error) {
     console.error("Order submission failed:", error);
