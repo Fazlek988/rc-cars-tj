@@ -25,7 +25,7 @@ export default async function ProductPage({ params }: Props) {
   }
 
   return (
-    <main className="min-h-screen bg-[#080808] px-6 py-10 text-white md:px-16">
+    <main data-meta-product={product.id} data-meta-price={Number(product.price)} className="min-h-screen bg-[#080808] px-6 py-10 text-white md:px-16">
       <div className="mx-auto max-w-7xl">
         <Link href="/" className="text-gray-400 hover:text-orange-500">
           ← Ба саҳифаи асосӣ
