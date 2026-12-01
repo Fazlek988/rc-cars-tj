@@ -2,6 +2,7 @@
 "use client";
 
 import { useState } from "react";
+import { trackMeta } from "@/components/analytics/MetaPixel";
 
 type Product = {
   id: string;
@@ -58,6 +59,7 @@ export default function AddToCartButton({
       localStorage.setItem(CART_KEY, JSON.stringify(cart));
       window.dispatchEvent(new Event("cart-updated"));
 
+      trackMeta("AddToCart", { content_ids: [product.id], content_type: "product", value: product.price, currency: "TJS" });
       setAdded(true);
     } catch {
       setError("Хатогӣ ҳангоми илова ба сабад");
